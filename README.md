@@ -1,12 +1,21 @@
-# Cyber Incident Management API
+# Cyber Incident Management 2.0
 
-Educational SOC incident tracking prototype built with FastAPI, SQLAlchemy, PostgreSQL and Docker.
+Full-stack educational SOC incident tracking prototype built with React, Vite, FastAPI, SQLAlchemy, PostgreSQL and Docker.
 
 [![Tests](https://github.com/arima120/cyber-incident-management-api/actions/workflows/tests.yml/badge.svg)](https://github.com/arima120/cyber-incident-management-api/actions/workflows/tests.yml)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Swagger-85EA2D)](https://cyber-incident-management-api-rbkq.onrender.com/docs)
 
 Public demo: read-only, synthetic data. Free hosting may take time to wake up; the current database expires January 14, 2027.
+
+## Interactive dashboard
+
+[Open the dashboard](https://cyber-incident-management-api-rbkq.onrender.com/)
+
+- Live dashboard: read-only API data, statistics, search, filters and incident history.
+- Interactive simulation: browser-memory incident creation, status changes, history, JSON alert import from [Security Log Analyzer](https://github.com/arima120/security-log-analyzer), and JSON report export.
+- Simulation changes never reach PostgreSQL and disappear when switching modes or refreshing.
+- Import accepts synthetic alert arrays with `rule`, `ip` and `severity` fields (maximum 500 alerts and 1 MB).
 
 ## Features
 
@@ -21,7 +30,8 @@ Public demo: read-only, synthetic data. Free hosting may take time to wake up; t
 
 ```mermaid
 flowchart TD
-    A[Swagger UI / HTTP client] --> B[FastAPI + Pydantic]
+    A[React dashboard / Swagger UI] --> B[FastAPI + Pydantic]
+    A --> E[Browser-only simulation]
     B --> C[SQLAlchemy]
     C --> D[(PostgreSQL)]
 ```
@@ -32,7 +42,7 @@ flowchart TD
 docker compose up --build
 ```
 
-Open http://localhost:8000/docs for interactive Swagger documentation.
+Open http://localhost:8000/ for the compiled dashboard and http://localhost:8000/docs for interactive Swagger documentation.
 
 Alternatively, with Python 3.12:
 
@@ -41,7 +51,7 @@ pip install -r requirements.txt
 uvicorn app:app --reload
 ```
 
-The Python-only setup defaults to SQLite. Docker Compose uses PostgreSQL.
+The Python-only setup defaults to SQLite and does not compile the frontend. Docker Compose uses PostgreSQL.
 
 ## API endpoints
 
