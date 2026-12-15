@@ -57,7 +57,7 @@ The Python-only setup defaults to SQLite and does not compile the frontend. Dock
 
 Set `SOC_JWT_SECRET` to a randomly generated secret of at least 32 characters and `SOC_USERS_JSON` to a JSON object mapping usernames to password hashes and roles. Generate hashes locally using `auth.password_hash` with a securely entered password. Never commit credentials. Private mode is the default; set these variables in the process environment (or pass them explicitly into the Docker container).
 
-POST /auth/login accepts username and password and returns a 30-minute bearer token. Use Swagger Authorize or the private dashboard sign-in. Admin and analyst can write; viewer can only read. The two writer roles currently have identical permissions. The frontend supports authenticated reads; mutations are available via the API. Tokens are held in browser memory only.
+POST /auth/login accepts username and password and returns a 30-minute bearer token. Use Swagger Authorize or the private dashboard sign-in. Admin and analyst can write; viewer can only read. Administrators can assign and reassign incidents. Analysts can create unassigned or self-assigned incidents and update status, but cannot change existing assignments. Viewers cannot mutate incidents. These are role-level controls, not per-incident access restrictions. The frontend supports authenticated reads; mutations are available via the API. Tokens are held in browser memory only.
 
 ## API endpoints
 
