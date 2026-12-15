@@ -1,2 +1,70 @@
-# cyber-incident-management-api
-Cybersecurity incident management REST API built with FastAPI, PostgreSQL and Docker.
+# Cyber Incident Management API
+
+Educational SOC incident tracking prototype built with FastAPI, SQLAlchemy, PostgreSQL and Docker.
+
+[![Tests](https://github.com/arima120/cyber-incident-management-api/actions/workflows/tests.yml/badge.svg)](https://github.com/arima120/cyber-incident-management-api/actions/workflows/tests.yml)
+
+## Features
+
+- Create incidents with severity, category and optional analyst.
+- Filter incidents by severity and status.
+- Update status and analyst assignment.
+- Record a timestamped change history.
+- Retrieve aggregate statistics.
+- Validate requests and expose interactive OpenAPI documentation.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Swagger UI / HTTP client] --> B[FastAPI + Pydantic]
+    B --> C[SQLAlchemy]
+    C --> D[(PostgreSQL)]
+```
+
+## Run locally with Docker
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8000/docs for interactive Swagger documentation.
+
+Alternatively, with Python 3.12:
+
+```bash
+pip install -r requirements.txt
+uvicorn app:app --reload
+```
+
+The Python-only setup defaults to SQLite. Docker Compose uses PostgreSQL.
+
+## API endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | /health | Basic liveness |
+| POST | /incidents | Create incident |
+| GET | /incidents | List and filter |
+| GET | /incidents/{id} | Retrieve incident |
+| PATCH | /incidents/{id} | Update status and analyst |
+| GET | /incidents/{id}/history | Change history |
+| GET | /statistics | Aggregate counts |
+
+Example request:
+
+```json
+{"title":"Synthetic login alert","category":"authentication","severity":"high","analyst":"Demo analyst"}
+```
+
+## Testing
+
+Run `pytest -q`. The automated lifecycle test uses an isolated SQLite database. PostgreSQL integration and container deployment require separate verification.
+
+## Scope and limitations
+
+Educational prototype developed with AI assistance. Use synthetic data only. No authentication, authorization, production-grade audit integrity, database migrations or production security hardening. The Compose credentials are local demonstration values, not production secrets. Do not expose this service publicly with real incident data.
+
+## License
+
+MIT (see LICENSE).
