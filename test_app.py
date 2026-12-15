@@ -31,3 +31,30 @@ def test_incident_lifecycle(monkeypatch):
         assert client.get("/incidents/999").status_code==404
         assert client.post("/incidents",json={"title":"","category":"test","severity":"invalid"}).status_code==422
     engine.dispose()
+
+def test_public_demo_permissions(monkeypatch):
+    engine=create_engine("sqlite://",connect_args={"check_same_thread":False},poolclass=StaticPool)
+    monkeypatch.setattr(app,"engine",engine)
+    monkeypatch.setattr(app,"DEMO_READ_ONLY",True)
+    with TestClient(app.app) as client:
+        assert client.get("/statistics").json()["total"]==3
+        incident=client.get("/incidents").json()[0]
+        assert client.get(f"/incidents/{incident['id']}/history").status_code==200
+        assert client.post("/auth/login",json={"username":"demo","password":"demo"}).status_code==403
+        assert client.post("/incidents",json={"title":"test","category":"test","severity":"high"}).status_code==403
+        assert client.patch(f"/incidents/{incident['id']}",json={"status":"resolved"}).status_code==403
+        assert client.get("/statistics").json()["total"]==3
+    engine.dispose()
+
+def test_invalid_and_expired_tokens(monkeypatch):
+    import jwt
+    from datetime import datetime, timezone, timedelta
+    monkeypatch.setattr(app,"DEMO_READ_ONLY",False)
+    monkeypatch.setenv("SOC_JWT_SECRET","x"*40)
+    monkeypatch.setenv("SOC_USERS_JSON",json.dumps({"viewer":{"role":"viewer"}}))
+    now=datetime.now(timezone.utc)
+    claims={"sub":"viewer","role":"viewer","aud":"soc-api","iat":now-timedelta(hours=1),"exp":now-timedelta(minutes=1)}
+    expired=jwt.encode(claims,"x"*40,algorithm="HS256")
+    with TestClient(app.app) as client:
+        for token in ("invalid",expired):
+            assert client.get("/incidents",headers={"Authorization":"Bearer "+token}).status_code==401
