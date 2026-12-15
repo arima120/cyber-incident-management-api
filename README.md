@@ -85,6 +85,16 @@ MIT (see LICENSE).
 
 ## Application preview
 
+### SOC Toolkit dashboard
+![Dashboard](incident-dashboard.png)
+
+### Interactive simulation
+![Simulation](incident-simulation.png)
+
+### SOC alert import
+![Imported alerts](incident-soc-import.png)
+
+
 ### Swagger UI
 
 ![Swagger API overview](api-swagger.png)
