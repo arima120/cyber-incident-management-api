@@ -53,6 +53,12 @@ uvicorn app:app --reload
 
 The Python-only setup defaults to SQLite and does not compile the frontend. Docker Compose uses PostgreSQL.
 
+## Private authentication
+
+Set `SOC_JWT_SECRET` to a randomly generated secret of at least 32 characters and `SOC_USERS_JSON` to a JSON object mapping usernames to password hashes and roles. Generate hashes locally using `auth.password_hash` with a securely entered password. Never commit credentials. Private mode is the default; set these variables in the process environment (or pass them explicitly into the Docker container).
+
+POST /auth/login accepts username and password and returns a 30-minute bearer token. Use Swagger Authorize or the private dashboard sign-in. Admin and analyst can write; viewer can only read. The two writer roles currently have identical permissions. The frontend supports authenticated reads; mutations are available via the API. Tokens are held in browser memory only.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -77,7 +83,7 @@ Run `pytest -q`. The automated lifecycle test uses an isolated SQLite database. 
 
 ## Scope and limitations
 
-Educational prototype developed with AI assistance. Use synthetic data only. No authentication, authorization, production-grade audit integrity, database migrations or production security hardening. For a public deployment, set `DEMO_READ_ONLY=true` to disable mutations and seed three synthetic incidents at startup. The Compose credentials are local demonstration values, not production secrets. Do not expose this service publicly with real incident data.
+Educational prototype developed with AI assistance. Use synthetic data only. Basic JWT authentication and role checks are implemented for private mode. No user administration, login rate limiting, production-grade audit integrity, database migrations or production security hardening. For a public deployment, set `DEMO_READ_ONLY=true` to disable mutations and seed three synthetic incidents at startup. The Compose credentials are local demonstration values, not production secrets. Do not expose this service publicly with real incident data.
 
 ## License
 
