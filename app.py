@@ -114,3 +114,10 @@ def history(id:int):
     with Session(engine) as db:
         get_incident(db,id)
         return [{"action":h.action,"timestamp":h.timestamp} for h in db.scalars(select(History).where(History.incident_id==id).order_by(History.id))]
+
+# Serve the compiled dashboard when present (Docker build).
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+frontend = Path(__file__).with_name("frontend_dist")
+if frontend.is_dir():
+    app.mount("/", StaticFiles(directory=frontend, html=True), name="dashboard")
