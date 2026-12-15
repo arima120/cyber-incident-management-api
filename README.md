@@ -72,3 +72,17 @@ Educational prototype developed with AI assistance. Use synthetic data only. No 
 ## License
 
 MIT (see LICENSE).
+
+## Application preview
+
+### Swagger UI
+
+![Swagger API overview](api-swagger.png)
+
+### Incident listing
+
+![Successful incident listing response](api-incidents.png)
+
+### Incident statistics
+
+![Successful statistics response](api-statistics.png)
