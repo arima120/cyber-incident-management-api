@@ -10,7 +10,7 @@ def test_incident_lifecycle(monkeypatch):
     monkeypatch.setattr(app,"engine",engine)
     monkeypatch.setattr(app,'DEMO_READ_ONLY',False)
     monkeypatch.setenv('SOC_JWT_SECRET','x'*40)
-    monkeypatch.setenv('SOC_USERS_JSON',json.dumps({'analyst':{'password_hash':password_hash('test-password'),'role':'analyst'},'viewer':{'password_hash':password_hash('test-password'),'role':'viewer'}}))
+    monkeypatch.setenv('SOC_USERS_JSON',json.dumps({'analyst':{'password_hash':password_hash('test-password'),'role':'analyst'},'viewer':{'password_hash':password_hash('test-password'),'role':'viewer'},'admin':{'password_hash':password_hash('test-password'),'role':'admin'}}))
     with TestClient(app.app) as client:
         assert client.get('/incidents').status_code==401
         assert client.post('/auth/login',json={'username':'analyst','password':'wrong'}).status_code==401
@@ -25,8 +25,16 @@ def test_incident_lifecycle(monkeypatch):
         assert response.status_code==201
         id=response.json()["id"]
         assert client.get("/incidents",params={"severity":"high"}).json()[0]["id"]==id
-        assert client.patch(f"/incidents/{id}",json={"status":"resolved","analyst":"Demo analyst"}).json()["status"]=="resolved"
-        assert len(client.get(f"/incidents/{id}/history").json())==2
+        assert client.post("/incidents",json={"title":"test","category":"test","severity":"high","analyst":"other"}).status_code==403
+        assert client.patch(f"/incidents/{id}",json={"status":"resolved","analyst":"Demo analyst"}).status_code==403
+        assert client.get(f"/incidents/{id}").json()["status"]=="open"
+        assert client.patch(f"/incidents/{id}",json={"status":"resolved"}).json()["status"]=="resolved"
+        token=client.post('/auth/login',json={'username':'admin','password':'test-password'}).json()['access_token']
+        client.headers['Authorization']='Bearer '+token
+        response=client.patch(f"/incidents/{id}",json={"status":"resolved","analyst":"Demo analyst"})
+        assert response.status_code==200
+        assert response.json()["analyst"]=="Demo analyst"
+        assert len(client.get(f"/incidents/{id}/history").json())==3
         assert client.get("/statistics").json()["total"]==1
         assert client.get("/incidents/999").status_code==404
         assert client.post("/incidents",json={"title":"","category":"test","severity":"invalid"}).status_code==422
