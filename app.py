@@ -94,6 +94,8 @@ def health():
 def create(data:Create,user=Depends(write_access)):
     if DEMO_READ_ONLY:
         raise HTTPException(403, "Public demo is read-only")
+    if user["role"] == "analyst" and data.analyst not in (None,user["sub"]):
+        raise HTTPException(403,"Analysts may only create unassigned or self-assigned incidents")
     with Session(engine) as db:
         i=Incident(**data.model_dump(mode="json"),status="open")
         db.add(i)
@@ -128,6 +130,8 @@ def update(id:int,data:Update,user=Depends(write_access)):
         i=get_incident(db,id)
         old=i.status
         old_analyst=i.analyst
+        if "analyst" in data.model_fields_set and data.analyst != old_analyst and user["role"] != "admin":
+            raise HTTPException(403,"Only administrators can reassign incidents")
         i.status=data.status.value
         if "analyst" in data.model_fields_set: i.analyst=data.analyst
         record(db,i,f"actor: {user['sub']}; status: {old} -> {i.status}; analyst: {old_analyst} -> {i.analyst}")
