@@ -4,6 +4,10 @@ Educational SOC incident tracking prototype built with FastAPI, SQLAlchemy, Post
 
 [![Tests](https://github.com/arima120/cyber-incident-management-api/actions/workflows/tests.yml/badge.svg)](https://github.com/arima120/cyber-incident-management-api/actions/workflows/tests.yml)
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Swagger-85EA2D)](https://cyber-incident-management-api-rbkq.onrender.com/docs)
+
+Public demo: read-only, synthetic data. Free hosting may take time to wake up; the current database expires January 14, 2027.
+
 ## Features
 
 - Create incidents with severity, category and optional analyst.
