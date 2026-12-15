@@ -63,7 +63,7 @@ Run `pytest -q`. The automated lifecycle test uses an isolated SQLite database. 
 
 ## Scope and limitations
 
-Educational prototype developed with AI assistance. Use synthetic data only. No authentication, authorization, production-grade audit integrity, database migrations or production security hardening. The Compose credentials are local demonstration values, not production secrets. Do not expose this service publicly with real incident data.
+Educational prototype developed with AI assistance. Use synthetic data only. No authentication, authorization, production-grade audit integrity, database migrations or production security hardening. For a public deployment, set `DEMO_READ_ONLY=true` to disable mutations and seed three synthetic incidents at startup. The Compose credentials are local demonstration values, not production secrets. Do not expose this service publicly with real incident data.
 
 ## License
 
