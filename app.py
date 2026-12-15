@@ -8,6 +8,9 @@ from sqlalchemy import create_engine, String, Text, ForeignKey, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 
 url = os.getenv("DATABASE_URL", "sqlite:///./incidents.db")
+if url.startswith("postgresql://"):
+    url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+DEMO_READ_ONLY = os.getenv("DEMO_READ_ONLY", "false").lower() == "true"
 engine = create_engine(url)
 class Base(DeclarativeBase):
     pass
@@ -45,6 +48,15 @@ class Update(BaseModel):
 @asynccontextmanager
 async def lifespan(app):
     Base.metadata.create_all(engine)
+    if DEMO_READ_ONLY:
+        with Session(engine) as db:
+            if db.scalar(select(Incident.id).limit(1)) is None:
+                for title, category, severity in [("Repeated failed logins", "authentication", "high"), ("Suspicious phishing email", "email", "medium"), ("Endpoint malware alert", "endpoint", "critical")]:
+                    incident = Incident(title=title, category=category, severity=severity, status="open", analyst="Demo Analyst")
+                    db.add(incident)
+                    db.flush()
+                    record(db, incident, "synthetic demo incident created")
+                db.commit()
     yield
 app=FastAPI(title="Cyber Incident Management API", lifespan=lifespan)
 def serialize(i):
@@ -56,6 +68,8 @@ def health():
     return {"status":"ok"}
 @app.post("/incidents",status_code=201)
 def create(data:Create):
+    if DEMO_READ_ONLY:
+        raise HTTPException(403, "Public demo is read-only")
     with Session(engine) as db:
         i=Incident(**data.model_dump(mode="json"),status="open")
         db.add(i)
@@ -84,6 +98,8 @@ def detail(id:int):
     with Session(engine) as db: return serialize(get_incident(db,id))
 @app.patch("/incidents/{id}")
 def update(id:int,data:Update):
+    if DEMO_READ_ONLY:
+        raise HTTPException(403, "Public demo is read-only")
     with Session(engine) as db:
         i=get_incident(db,id)
         old=i.status
