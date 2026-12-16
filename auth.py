@@ -16,11 +16,13 @@ def password_hash(password, salt=None):
     return salt + ":" + digest
 
 def authenticate(username, password):
-    users = json.loads(os.getenv("SOC_USERS_JSON", "{}"))
-    user = users.get(username)
-    if not user:
-        return None
     try:
+        users = json.loads(os.getenv("SOC_USERS_JSON", "{}"))
+        if not isinstance(users, dict):
+            return None
+        user = users.get(username)
+        if not isinstance(user, dict):
+            return None
         stored = user["password_hash"]
         if not hmac.compare_digest(stored, password_hash(password, stored.split(":")[0])):
             return None
