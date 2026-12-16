@@ -66,3 +66,25 @@ def test_invalid_and_expired_tokens(monkeypatch):
     with TestClient(app.app) as client:
         for token in ("invalid",expired):
             assert client.get("/incidents",headers={"Authorization":"Bearer "+token}).status_code==401
+
+
+def test_malformed_user_configuration_fails_closed(monkeypatch):
+    monkeypatch.setattr(app,"DEMO_READ_ONLY",False)
+    monkeypatch.setenv("SOC_USERS_JSON","{not-valid-json")
+    with TestClient(app.app) as client:
+        response=client.post("/auth/login",json={"username":"analyst","password":"test-password"})
+        assert response.status_code==401
+
+    monkeypatch.setenv("SOC_USERS_JSON",json.dumps([]))
+    with TestClient(app.app) as client:
+        response=client.post("/auth/login",json={"username":"analyst","password":"test-password"})
+        assert response.status_code==401
+
+
+def test_login_requires_configured_jwt_secret(monkeypatch):
+    monkeypatch.setattr(app,"DEMO_READ_ONLY",False)
+    monkeypatch.setenv("SOC_USERS_JSON",json.dumps({"viewer":{"password_hash":password_hash("test-password"),"role":"viewer"}}))
+    monkeypatch.delenv("SOC_JWT_SECRET",raising=False)
+    with TestClient(app.app) as client:
+        response=client.post("/auth/login",json={"username":"viewer","password":"test-password"})
+        assert response.status_code==503
